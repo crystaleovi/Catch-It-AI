@@ -1,4 +1,4 @@
-[README (2).md](https://github.com/user-attachments/files/29453490/README.2.md)
+
 # Catch-It AI: Master Documentation
 ### AI-Assisted Operational Leakage & Recipe Monitoring System for Small F&B Businesses
 
