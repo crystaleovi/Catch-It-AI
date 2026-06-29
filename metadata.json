@@ -1,0 +1,8 @@
+{
+  "name": "Catch-It AI",
+  "description": "AI-Assisted Operational Leakage & Recipe Monitoring System for Small F&B Businesses",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

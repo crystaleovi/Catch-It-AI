@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-teal-405: #2dd4bf;
+  --color-teal-650: #0d9488;
+  --color-teal-850: #115e59;
+  --color-emerald-650: #059669;
+  --color-emerald-655: #047857;
+}
+
+/* Apple-style floating and subtle glow animations */
+@keyframes softFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes slowAmbientGlow {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes slowDrift1 {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.1;
+  }
+  50% {
+    transform: translate(15px, -20px) scale(1.2);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate(-8px, 12px) scale(0.9);
+    opacity: 0.08;
+  }
+}
+
+@keyframes slowDrift2 {
+  0% {
+    transform: translate(0px, 0px) scale(1.1);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate(-20px, 15px) scale(0.85);
+    opacity: 0.05;
+  }
+  100% {
+    transform: translate(12px, -12px) scale(1.15);
+    opacity: 0.22;
+  }
+}
+
+.animate-soft-float {
+  animation: softFloat 6s ease-in-out infinite;
+}
+
+.animate-slow-glow {
+  animation: slowAmbientGlow 12s ease-in-out infinite alternate;
+}
+
+.animate-particle-1 {
+  animation: slowDrift1 22s ease-in-out infinite alternate;
+}
+
+.animate-particle-2 {
+  animation: slowDrift2 28s ease-in-out infinite alternate;
+}
+
+/* Modern & elegant custom scrollbars */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Premium Dark Context Scrollbar for current active tier details card */
+.custom-scrollbar-dark {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(13, 148, 136, 0.4) rgba(15, 23, 42, 0.4);
+}
+
+.custom-scrollbar-dark::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar-dark::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 9999px;
+  border: 1.5px solid rgba(30, 41, 59, 0.5); /* Centered track effect */
+}
+
+.custom-scrollbar-dark::-webkit-scrollbar-thumb {
+  background: rgba(13, 148, 136, 0.5); /* Teal accent bar scrolling down */
+  border-radius: 9999px;
+  border: 1px solid rgba(15, 23, 42, 0.8);
+  box-shadow: 0 0 4px rgba(13, 148, 136, 0.2);
+}
+
+.custom-scrollbar-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 148, 136, 0.95);
+  box-shadow: 0 0 8px rgba(13, 148, 136, 0.5);
+}
+

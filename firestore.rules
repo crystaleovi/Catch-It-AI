@@ -1,0 +1,262 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (First Pillar)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Pre-defined Security Helpers & Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Check parent relational document sync (relational gate checks)
+    function userRecordExists(database, userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Abstract validation schema helpers for absolute data payload shielding
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.email is string && data.email.size() <= 200
+        && data.businessName is string && data.businessName.size() <= 200;
+    }
+
+    function isValidBusinessProfile(data) {
+      return data.name is string && data.name.size() <= 200
+        && data.type is string && (data.type == 'Café' || data.type == 'Restaurant' || data.type == 'Bakery' || data.type == 'Cloud Kitchen' || data.type == 'Food Truck')
+        && data.email is string && data.email.size() <= 200
+        && data.currency is string && data.currency.size() <= 10;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.category is string && data.category.size() <= 100
+        && data.quantity is number && data.quantity >= 0
+        && data.unit is string && data.unit.size() <= 20
+        && data.unitCost is number && data.unitCost >= 0
+        && data.minStockLevel is number && data.minStockLevel >= 0
+        && data.stockStatus is string && (data.stockStatus == 'In Stock' || data.stockStatus == 'Low Stock' || data.stockStatus == 'Out of Stock')
+        && data.lastUpdated is string;
+    }
+
+    function isValidTransaction(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.itemId is string && data.itemId.size() <= 128
+        && data.itemName is string && data.itemName.size() <= 200
+        && data.quantity is number && data.quantity >= 0
+        && data.type is string && (data.type == 'STOCK_IN' || data.type == 'STOCK_OUT' || data.type == 'WASTE')
+        && data.date is string;
+    }
+
+    function isValidRecipe(data) {
+      return data.id is string && data.id.size() <= 128
+        // Schema keys validation
+        && data.name is string && data.name.size() <= 200
+        && data.category is string && data.category.size() <= 100
+        && data.costPerServing is number && data.costPerServing >= 0
+        && data.varianceStatus is string && (data.varianceStatus == 'Consistent' || data.varianceStatus == 'Warning' || data.varianceStatus == 'Critical')
+        && data.consistencyScore is number && data.consistencyScore >= 0;
+    }
+
+    function isValidSupplier(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.contactPerson is string && data.contactPerson.size() <= 200
+        && data.email is string && data.email.size() <= 200
+        && data.phone is string && data.phone.size() <= 50;
+    }
+
+    function isValidCategory(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200;
+    }
+
+    function isValidUnit(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 100;
+    }
+
+    function isValidWarehouse(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200;
+    }
+
+    function isValidAlert(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.type is string && (data.type == 'Inventory Mismatch' || data.type == 'Over-Portioning' || data.type == 'Recipe Inconsistency' || data.type == 'Supplier Price Increase' || data.type == 'Food Cost Increase' || data.type == 'Excessive Waste')
+        && data.severity is string && (data.severity == 'Critical' || data.severity == 'Warning' || data.severity == 'Information')
+        && data.description is string && data.description.size() <= 1000
+        && data.date is string
+        && data.status is string && (data.status == 'Open' || data.status == 'In Progress' || data.status == 'Resolved')
+        && data.recommendation is string && data.recommendation.size() <= 1000
+        && data.rootCause is string && data.rootCause.size() <= 1000;
+    }
+
+    function isValidRecommendation(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.issue is string && data.issue.size() <= 500
+        && data.cause is string && data.cause.size() <= 500
+        && data.recommendation is string && data.recommendation.size() <= 1000
+        && data.benefit is string && data.benefit.size() <= 500
+        && data.priority is string && (data.priority == 'High' || data.priority == 'Medium' || data.priority == 'Low');
+    }
+
+    function isValidActivityLog(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 500
+        && data.timestamp is string
+        && data.operator is string && data.operator.size() <= 200;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.subject is string && data.subject.size() <= 200
+        && data.message is string && data.message.size() <= 2000
+        && data.status is string && (data.status == 'Open' || data.status == 'Pending' || data.status == 'Closed' || data.status == 'In Progress')
+        && data.date is string;
+    }
+
+    function isValidNotificationSettings(data) {
+      return data.emailAlerts is bool
+        && data.thresholdRate is number && (data.thresholdRate == 3 || data.thresholdRate == 5 || data.thresholdRate == 10)
+        && data.digestMode is string && (data.digestMode == 'Real-time' || data.digestMode == 'Daily' || data.digestMode == 'Weekly');
+    }
+
+    function isValidSaaSNotification(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.description is string && data.description.size() <= 1000
+        && classCheck(data.severity);
+    }
+    
+    function classCheck(sev) {
+      return sev == 'Critical' || sev == 'Warning' || sev == 'Information';
+    }
+
+    // Secure Scope Root representing User Profile Domain Isolation
+    match /users/{userId} {
+      // Profile root document operations
+      allow read, write: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) 
+                    && request.resource.data.id == resource.data.id;
+
+      // Nested Profile settings subcollection
+      match /businessProfile/{profileDoc} {
+        allow read, write: if isOwner(userId) && isValidId(profileDoc);
+        allow create: if isOwner(userId) && isValidBusinessProfile(request.resource.data);
+        allow update: if isOwner(userId) && isValidBusinessProfile(request.resource.data);
+      }
+
+      // Ingredients index shelf collection
+      match /inventory/{itemId} {
+        allow read, write: if isOwner(userId) && isValidId(itemId);
+        allow create: if isOwner(userId) && isValidInventoryItem(request.resource.data);
+        allow update: if isOwner(userId) && isValidInventoryItem(request.resource.data)
+                      && request.resource.data.id == resource.data.id;
+      }
+
+      // Physical audit movements ledgers collection
+      match /transactions/{transactionId} {
+        allow read, write: if isOwner(userId) && isValidId(transactionId);
+        allow create: if isOwner(userId) && isValidTransaction(request.resource.data)
+                      && exists(/databases/$(database)/documents/users/$(userId)/inventory/$(request.resource.data.itemId));
+        allow update: if isOwner(userId) && isValidTransaction(request.resource.data)
+                      && request.resource.data.id == resource.data.id;
+      }
+
+      // Standard F&B item formula collections
+      match /recipes/{recipeId} {
+        allow read, write: if isOwner(userId) && isValidId(recipeId);
+        allow create: if isOwner(userId) && isValidRecipe(request.resource.data);
+        allow update: if isOwner(userId) && isValidRecipe(request.resource.data)
+                      && request.resource.data.id == resource.data.id;
+      }
+
+      // Wholesale distributor details collection
+      match /suppliers/{supplierId} {
+        allow read, write: if isOwner(userId) && isValidId(supplierId);
+        allow create: if isOwner(userId) && isValidSupplier(request.resource.data);
+        allow update: if isOwner(userId) && isValidSupplier(request.resource.data)
+                      && request.resource.data.id == resource.data.id;
+      }
+
+      // Categories collection
+      match /categories/{catId} {
+        allow read, write: if isOwner(userId) && isValidId(catId);
+        allow create: if isOwner(userId) && isValidCategory(request.resource.data);
+        allow update: if isOwner(userId) && isValidCategory(request.resource.data);
+      }
+
+      // Units collection
+      match /units/{unitId} {
+        allow read, write: if isOwner(userId) && isValidId(unitId);
+        allow create: if isOwner(userId) && isValidUnit(request.resource.data);
+        allow update: if isOwner(userId) && isValidUnit(request.resource.data);
+      }
+
+      // Warehouses collection
+      match /warehouses/{whId} {
+        allow read, write: if isOwner(userId) && isValidId(whId);
+        allow create: if isOwner(userId) && isValidWarehouse(request.resource.data);
+        allow update: if isOwner(userId) && isValidWarehouse(request.resource.data);
+      }
+
+      // System cost-creeps warnings collection
+      match /alerts/{alertId} {
+        allow read, write: if isOwner(userId) && isValidId(alertId);
+        allow create: if isOwner(userId) && isValidAlert(request.resource.data);
+        allow update: if isOwner(userId) && isValidAlert(request.resource.data);
+      }
+
+      // Operational recommendations collection
+      match /recommendations/{recommendationId} {
+        allow read, write: if isOwner(userId) && isValidId(recommendationId);
+        allow create: if isOwner(userId) && isValidRecommendation(request.resource.data);
+        allow update: if isOwner(userId) && isValidRecommendation(request.resource.data);
+      }
+
+      // Internal platform activities tracker table
+      match /activityLogs/{logId} {
+        allow read, write: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidActivityLog(request.resource.data);
+        allow update: if isOwner(userId) && isValidActivityLog(request.resource.data);
+      }
+
+      // Operational diagnostic report systems
+      match /supportTickets/{ticketId} {
+        allow read, write: if isOwner(userId) && isValidId(ticketId);
+        allow create: if isOwner(userId) && isValidSupportTicket(request.resource.data);
+        allow update: if isOwner(userId) && isValidSupportTicket(request.resource.data);
+      }
+
+      // System email triggers and alarm configuration limits
+      match /notificationSettings/{profileDoc} {
+        allow read, write: if isOwner(userId) && isValidId(profileDoc);
+        allow create: if isOwner(userId) && isValidNotificationSettings(request.resource.data);
+        allow update: if isOwner(userId) && isValidNotificationSettings(request.resource.data);
+      }
+
+      // Interactive on-screen updates feed
+      match /saasNotifications/{notificationId} {
+        allow read, write: if isOwner(userId) && isValidId(notificationId);
+        allow create: if isOwner(userId) && isValidSaaSNotification(request.resource.data);
+        allow update: if isOwner(userId) && isValidSaaSNotification(request.resource.data);
+      }
+    }
+  }
+}

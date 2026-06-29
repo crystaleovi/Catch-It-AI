@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Base account credential information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique user reference ID" },
+        "email": { "type": "string", "description": "User login registration email" },
+        "businessName": { "type": "string", "description": "Legal business trading name" }
+      },
+      "required": ["id", "email", "businessName"]
+    },
+    "BusinessProfile": {
+      "title": "Business Profile",
+      "description": "Specific F&B outlet configuration details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Café", "Restaurant", "Bakery", "Cloud Kitchen", "Food Truck"] },
+        "email": { "type": "string" },
+        "currency": { "type": "string" },
+        "address": { "type": "string" },
+        "branchesCount": { "type": "number" },
+        "registrationNumber": { "type": "string" },
+        "phone": { "type": "string" },
+        "managerName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "logo": { "type": "string" }
+      },
+      "required": ["name", "type", "email", "currency"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "Physical raw ingredient status on shelves",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "unitCost": { "type": "number" },
+        "minStockLevel": { "type": "number" },
+        "stockStatus": { "type": "string", "enum": ["In Stock", "Low Stock", "Out of Stock"] },
+        "lastUpdated": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "quantity", "unit", "unitCost", "minStockLevel", "stockStatus", "lastUpdated"]
+    },
+    "InventoryTransaction": {
+      "title": "Inventory Transaction",
+      "description": "Historical transfer records tracking inward supply, outbound recipe assembly or waste leakage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemId": { "type": "string" },
+        "itemName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "type": { "type": "string", "enum": ["STOCK_IN", "STOCK_OUT", "WASTE"] },
+        "supplierName": { "type": "string" },
+        "usageReason": { "type": "string" },
+        "wasteReason": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "itemId", "itemName", "quantity", "type", "date"]
+    },
+    "Recipe": {
+      "title": "Recipe Recipe Blueprints",
+      "description": "Composite menu item raw components",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "costPerServing": { "type": "number" },
+        "varianceStatus": { "type": "string", "enum": ["Consistent", "Warning", "Critical"] },
+        "consistencyScore": { "type": "number" },
+        "varianceTrend": { "type": "array" }
+      },
+      "required": ["id", "name", "category", "costPerServing", "varianceStatus", "consistencyScore"]
+    },
+    "Supplier": {
+      "title": "Supplier Record",
+      "description": "Third-party wholesale food vendors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" }
+      },
+      "required": ["id", "name", "contactPerson", "email", "phone"]
+    },
+    "Alert": {
+      "title": "Operational Food-Cost Alert",
+      "description": "Triggered warnings of excessive waste or pricing hikes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["Inventory Mismatch", "Over-Portioning", "Recipe Inconsistency", "Supplier Price Increase", "Food Cost Increase", "Excessive Waste"] },
+        "severity": { "type": "string", "enum": ["Critical", "Warning", "Information"] },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "recommendation": { "type": "string" },
+        "rootCause": { "type": "string" },
+        "notes": { "type": "array" }
+      },
+      "required": ["id", "title", "type", "severity", "description", "date", "status", "recommendation", "rootCause"]
+    },
+    "Recommendation": {
+      "title": "Management Strategy Suggestion",
+      "description": "Actionable instructions compiled by standard heuristics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "issue": { "type": "string" },
+        "cause": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "benefit": { "type": "string" },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] }
+      },
+      "required": ["id", "issue", "cause", "recommendation", "benefit", "priority"]
+    },
+    "ActivityLog": {
+      "title": "Operator Activity Audit Entry",
+      "description": "Activity logger tracking operator clicks and updates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "operator": { "type": "string" }
+      },
+      "required": ["id", "category", "description", "timestamp", "operator"]
+    },
+    "SupportTicket": {
+      "title": "Support Desk Request Ticket",
+      "description": "Customer service system requests",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "Pending", "Closed", "In Progress"] },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "subject", "message", "status", "date"]
+    },
+    "NotificationSettings": {
+      "title": "Operator Notification Configurations",
+      "description": "User alarms tolerances configuration parameters",
+      "type": "object",
+      "properties": {
+        "emailAlerts": { "type": "boolean" },
+        "thresholdRate": { "type": "number" },
+        "digestMode": { "type": "string", "enum": ["Real-time", "Daily", "Weekly"] },
+        "criticalOnly": { "type": "boolean" }
+      },
+      "required": ["emailAlerts", "thresholdRate", "digestMode"]
+    },
+    "SaaSNotification": {
+      "title": "In-App Notification Item",
+      "description": "System generated UI messages and warnings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "severity": { "type": "string", "enum": ["Critical", "Warning", "Information"] }
+      },
+      "required": ["id", "type", "title", "description", "timestamp", "isRead", "severity"]
+    },
+    "Category": {
+      "title": "Ingredient Category",
+      "description": "Ingredient organization classification category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "UnitOfMeasurement": {
+      "title": "Unit of Measurement",
+      "description": "Standard unit used for ingredients packaging",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "Warehouse": {
+      "title": "Storage Warehouse",
+      "description": "Physical warehouse location for inventory storage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User registration document"
+    },
+    "/users/{userId}/businessProfile/default": {
+      "schema": "BusinessProfile",
+      "description": "Unique business config settings"
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Shelf stock levels of dry-waste items"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "InventoryTransaction",
+      "description": "Stock in and out auditing logs"
+    },
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": "Recipe",
+      "description": "Recipe cost blueprints and consistent scores"
+    },
+    "/users/{userId}/suppliers/{supplierId}": {
+      "schema": "Supplier",
+      "description": "Distributors price catalog listings"
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "Warning events tracking active cost leakage"
+    },
+    "/users/{userId}/recommendations/{recommendationId}": {
+      "schema": "Recommendation",
+      "description": "Strategic solutions of margin optimization"
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "History logs summarizing operational clicks"
+    },
+    "/users/{userId}/supportTickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Interactive helpdesk support correspondence cases"
+    },
+    "/users/{userId}/notificationSettings/default": {
+      "schema": "NotificationSettings",
+      "description": "Alarm thresholds rate choices override document"
+    },
+    "/users/{userId}/saasNotifications/{notificationId}": {
+      "schema": "SaaSNotification",
+      "description": "Operator alarms message item queue feed"
+    },
+    "/users/{userId}/categories/{catId}": {
+      "schema": "Category",
+      "description": "Custom ingredient categories list"
+    },
+    "/users/{userId}/units/{unitId}": {
+      "schema": "UnitOfMeasurement",
+      "description": "Custom measurement units list"
+    },
+    "/users/{userId}/warehouses/{whId}": {
+      "schema": "Warehouse",
+      "description": "Custom storage warehouses/locations list"
+    }
+  }
+}
